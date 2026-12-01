@@ -36,5 +36,5 @@ VS Code extension: the core library (shelf-core) is imported by the extension's 
 - [x] 7. Build local web server exposing the core API as JSON endpoints
 - [x] 8. Build web UI: shelf list, search box, detail view with output + linked notes
 - [x] 9. Add export/import JSON backup commands and a web button
-- [ ] 10. Write integration tests for CLI and web endpoints
+- [x] 10. Write integration tests for CLI and web endpoints
 - [ ] 11. Write README: how to run CLI/web locally and how to wrap core as a VS Code plugin
