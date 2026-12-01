@@ -8,3 +8,6 @@ export interface ShelfInfo {
 export function getShelfInfo(): ShelfInfo {
   return { name: "scriptshelf", version: CORE_VERSION };
 }
+
+export * from "./types.js";
+export { ShelfStore } from "./storage.js";
