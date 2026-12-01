@@ -41,4 +41,4 @@ VS Code extension: the core library (shelf-core) is imported by the extension's 
 - [x] 12. Add a rerun command/button (CLI + web + core API) for pinned entries and wire it into the shelf UI.
 - [x] 13. Fix README note-add docs to match the CLI (require -t/--title) or make title optional.
 - [x] 14. Make import dedupe/upsert by id or content hash and warn on duplicates.
-- [ ] 15. Make pin toggle by default (or document the explicit --unpin behavior clearly).
+- [x] 15. Make pin toggle by default (or document the explicit --unpin behavior clearly).

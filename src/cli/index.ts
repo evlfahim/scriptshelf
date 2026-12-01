@@ -117,13 +117,16 @@ program
   .command("pin")
   .description("Pin or unpin an entry")
   .argument("<id>", "entry id", (v) => parseInt(v, 10))
-  .option("--unpin", "unpin instead of pin")
+  .option("--pin", "force pin")
+  .option("--unpin", "force unpin")
   .action((id: number, opts: any) => {
     const store = openStore();
     try {
-      const e = store.setPinned(id, !opts.unpin);
-      if (!e) { console.error(`Entry #${id} not found`); process.exitCode = 1; return; }
-      console.log(`${e.pinned ? "Pinned" : "Unpinned"} #${e.id}: ${e.command}`);
+      const existing = store.getEntry(id);
+      if (!existing) { console.error(`Entry #${id} not found`); process.exitCode = 1; return; }
+      const target = opts.pin ? true : opts.unpin ? false : !existing.pinned;
+      const e = store.setPinned(id, target);
+      console.log(`${e!.pinned ? "Pinned" : "Unpinned"} #${e!.id}: ${e!.command}`);
     } finally {
       store.close();
     }

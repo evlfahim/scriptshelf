@@ -96,8 +96,12 @@ describe("CLI integration", () => {
 
   it("pin/unpin and show missing entry fail cleanly", () => {
     run(["add", "echo x", "-w", "why"]);
+    const toggled = run(["pin", "1"]);
+    expect(toggled.status).toBe(0);
+    expect(toggled.stdout).toMatch(/Pinned|Unpinned/);
     const unpin = run(["pin", "1", "--unpin"]);
     expect(unpin.status).toBe(0);
+    expect(unpin.stdout).toContain("Unpinned");
     const missing = run(["show", "999"]);
     expect(missing.status).toBe(1);
     expect(missing.stderr).toContain("not found");

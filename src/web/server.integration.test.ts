@@ -122,6 +122,8 @@ describe("web server integration", () => {
     });
     expect(imp.status).toBe(200);
     const r = await imp.json();
-    expect(r.entries).toBeGreaterThan(0);
+    // Re-importing the same export dedupes: entries added may be 0, duplicates > 0
+    expect(r.entries + r.duplicates.length).toBeGreaterThan(0);
+    expect(r.duplicates.length).toBeGreaterThan(0);
   });
 });

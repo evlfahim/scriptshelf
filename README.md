@@ -45,7 +45,7 @@ Database location: `$SCRIPTSHELF_DB` if set, otherwise `~/.scriptshelf/shelf.db`
 | `scriptshelf run "<cmd>" -w "<why>" [-p project] [-t tags] [--pin]` | Run a command, record it and its output |
 | `scriptshelf list [--pinned] [-n limit]` | List entries (pinned first) |
 | `scriptshelf search "<query>" [-n limit]` | Fuzzy search across commands/reasons/outputs/notes |
-| `scriptshelf pin <id> [--unpin]` | Pin/unpin an entry |
+| `scriptshelf pin <id> [--pin|--unpin]` | Toggle pin state (`--pin`/`--unpin` force it) |
 | `scriptshelf rerun <id>` | Re-run an entry's command and record the new output |
 | `scriptshelf show <id>` | Show one entry with outputs and linked notes |
 | `scriptshelf note add <entryId> -t "<title>" [-b "<body>"]` | Add a markdown note (title required) to an entry |
