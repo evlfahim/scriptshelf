@@ -30,7 +30,7 @@ VS Code extension: the core library (shelf-core) is imported by the extension's 
 - [x] 1. Init npm project with TypeScript, Vitest, and a src/core vs src/cli vs src/web folder layout
 - [x] 2. Define core types (CommandEntry, Note, Tag) and a SQLite storage layer with migrations
 - [x] 3. Implement core API: add/list/search/pin/link-note/link-output with unit tests
-- [ ] 4. Build CLI (add, run, list, search, pin, show) wrapping the core API
+- [x] 4. Build CLI (add, run, list, search, pin, show) wrapping the core API
 - [ ] 5. Add output capture: run a command, store stdout/stderr/exit code with the entry
 - [ ] 6. Add note linking: attach markdown notes to entries and view them together
 - [ ] 7. Build local web server exposing the core API as JSON endpoints
