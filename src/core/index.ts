@@ -11,3 +11,4 @@ export function getShelfInfo(): ShelfInfo {
 
 export * from "./types.js";
 export { ShelfStore } from "./storage.js";
+export type { SearchResult } from "./storage.js";

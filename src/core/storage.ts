@@ -4,6 +4,7 @@ import type {
   CommandOutput,
   Note,
   Tag,
+  EntryWithDetails,
   NewCommandEntry,
   NewOutput,
   NewNote,
@@ -102,6 +103,35 @@ function rowToNote(r: any): Note {
 
 function rowToTag(r: any): Tag {
   return { id: r.id, name: r.name };
+}
+
+
+export interface SearchResult {
+  entry: CommandEntry;
+  score: number;
+  matchedIn: string[];
+}
+
+function fuzzyScore(query: string, text: string): number {
+  if (!text) return 0;
+  const q = query.toLowerCase();
+  const t = text.toLowerCase();
+  if (t === q) return 100;
+  if (t.includes(q)) return 80 + (q.length / t.length) * 10;
+  let qi = 0;
+  let streak = 0;
+  let best = 0;
+  for (let i = 0; i < t.length && qi < q.length; i++) {
+    if (t[i] === q[qi]) {
+      streak++;
+      best = Math.max(best, streak);
+      qi++;
+    } else {
+      streak = 0;
+    }
+  }
+  if (qi < q.length) return 0;
+  return 20 + best * 5;
 }
 
 export class ShelfStore {
@@ -292,5 +322,49 @@ export class ShelfStore {
       )
       .all(entryId);
     return (rows as any[]).map(rowToNote);
+  }
+
+  // --- search ---
+  search(query: string, opts: { limit?: number } = {}): SearchResult[] {
+    const q = query.trim();
+    if (!q) return [];
+    const entries = this.listEntries({ limit: 500 });
+    const results: SearchResult[] = [];
+    for (const e of entries) {
+      const tags = this.listEntryTags(e.id).map(t => t.name).join(" ");
+      const notes = this.listEntryNotes(e.id).map(n => `${n.title} ${n.body}`).join(" ");
+      const outputs = this.listOutputs(e.id).map(o => `${o.stdout} ${o.stderr}`).join(" ");
+      const matchedIn: string[] = [];
+      let score = 0;
+      const fields: [string, string][] = [
+        ["command", e.command],
+        ["why", e.why],
+        ["project", e.project ?? ""],
+        ["tags", tags],
+        ["notes", notes],
+        ["output", outputs],
+      ];
+      for (const [name, text] of fields) {
+        const s = fuzzyScore(q, text);
+        if (s > 0) {
+          matchedIn.push(name);
+          score += s * (name === "command" ? 1.5 : name === "why" ? 1.2 : 1);
+        }
+      }
+      if (score > 0) results.push({ entry: e, score, matchedIn });
+    }
+    results.sort((a, b) => b.score - a.score);
+    return results.slice(0, opts.limit ?? 50);
+  }
+
+  getEntryWithDetails(id: number): EntryWithDetails | null {
+    const e = this.getEntry(id);
+    if (!e) return null;
+    return {
+      ...e,
+      tags: this.listEntryTags(id),
+      notes: this.listEntryNotes(id),
+      outputs: this.listOutputs(id),
+    };
   }
 }
