@@ -1,7 +1,8 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import { homedir } from "node:os";
 import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ShelfStore } from "../core/index.js";
 import type { NewCommandEntry, NewNote, NewOutput } from "../core/index.js";
 
@@ -21,6 +22,10 @@ function parseTags(v: unknown): string[] {
 export function createApp(store: ShelfStore): Express {
   const app = express();
   app.use(express.json({ limit: "5mb" }));
+
+  // static UI
+  const publicDir = join(dirname(fileURLToPath(import.meta.url)), "public");
+  app.use(express.static(publicDir));
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, service: "scriptshelf" });
@@ -176,6 +181,12 @@ export function createApp(store: ShelfStore): Express {
     if (!Number.isInteger(id) || !Number.isInteger(noteId)) return res.status(400).json({ error: "invalid id" });
     if (!store.unlinkNote(id, noteId)) return res.status(404).json({ error: "link not found" });
     res.status(204).end();
+  });
+
+  // SPA fallback (must be after API routes)
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    res.sendFile(join(publicDir, "index.html"));
   });
 
   // error handler (must be last)

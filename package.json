@@ -25,7 +25,7 @@
     "dist/web"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && cp -r src/web/public dist/web/public",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

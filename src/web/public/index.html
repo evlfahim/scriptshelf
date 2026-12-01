@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ScriptShelf</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">📚 ScriptShelf</div>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search commands, reasons, outputs, notes…" autocomplete="off" />
+    <button id="clear-search" title="Clear" hidden>✕</button>
+  </div>
+  <button id="new-btn" class="primary">+ New entry</button>
+</header>
+
+<main class="layout">
+  <aside class="shelf">
+    <div class="shelf-head">
+      <h2>Shelf</h2>
+      <label class="pin-toggle"><input type="checkbox" id="pinned-only" /> pinned only</label>
+    </div>
+    <ul id="entry-list" class="entry-list"></ul>
+    <div id="list-empty" class="empty" hidden>No entries yet. Add one with “+ New entry”.</div>
+  </aside>
+
+  <section class="detail" id="detail">
+    <div class="empty" id="detail-empty">Select an entry to see its details, output and linked notes.</div>
+    <div id="detail-body" hidden>
+      <div class="detail-head">
+        <div>
+          <code class="cmd" id="d-command"></code>
+          <div class="meta" id="d-meta"></div>
+        </div>
+        <div class="detail-actions">
+          <button id="pin-btn">📌 Pin</button>
+          <button id="delete-btn" class="danger">Delete</button>
+        </div>
+      </div>
+      <div class="why-box"><h3>Why</h3><p id="d-why"></p></div>
+      <div class="tags-row" id="d-tags"></div>
+
+      <h3>Outputs</h3>
+      <div id="d-outputs"></div>
+
+      <h3>Notes</h3>
+      <div id="d-notes"></div>
+      <form id="note-form" class="note-form">
+        <input id="note-title" placeholder="Note title" required />
+        <textarea id="note-body" placeholder="Markdown body (optional)" rows="3"></textarea>
+        <button type="submit">Add note</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- New entry modal -->
+<div id="modal" class="modal-backdrop" hidden>
+  <form id="entry-form" class="modal">
+    <h2>New entry</h2>
+    <label>Command <input id="f-command" required placeholder="npm test" /></label>
+    <label>Why <textarea id="f-why" required rows="3" placeholder="Why was this run?"></textarea></label>
+    <label>Project <input id="f-project" placeholder="optional" /></label>
+    <label>Tags <input id="f-tags" placeholder="comma, separated" /></label>
+    <div class="modal-actions">
+      <button type="button" id="modal-cancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
