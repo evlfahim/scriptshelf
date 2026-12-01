@@ -1,0 +1,50 @@
+{
+  "name": "scriptshelf",
+  "version": "0.1.0",
+  "description": "Local-first command shelf: records every command with the reason it was run, its output, and links it to notes.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "scriptshelf": "dist/cli/index.js"
+  },
+  "main": "dist/core/index.js",
+  "types": "dist/core/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    }
+  },
+  "files": [
+    "dist/core",
+    "dist/cli",
+    "dist/web"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "cli": "node dist/cli/index.js",
+    "web": "node dist/web/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "commander": "^15.1.0",
+    "express": "^5.3.0"
+  }
+}

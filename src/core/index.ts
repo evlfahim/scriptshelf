@@ -1,0 +1,10 @@
+export const CORE_VERSION = "0.1.0";
+
+export interface ShelfInfo {
+  name: string;
+  version: string;
+}
+
+export function getShelfInfo(): ShelfInfo {
+  return { name: "scriptshelf", version: CORE_VERSION };
+}

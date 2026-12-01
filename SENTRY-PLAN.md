@@ -27,7 +27,7 @@ TypeScript/Node (core library) + better-sqlite3 + CLI (commander) + local web UI
 VS Code extension: the core library (shelf-core) is imported by the extension's TypeScript host; the plugin adds a sidebar webview and a 'Run from shelf' command, reusing the same SQLite store and search API — no rewrite
 
 ## Steps
-- [ ] 1. Init npm project with TypeScript, Vitest, and a src/core vs src/cli vs src/web folder layout
+- [x] 1. Init npm project with TypeScript, Vitest, and a src/core vs src/cli vs src/web folder layout
 - [ ] 2. Define core types (CommandEntry, Note, Tag) and a SQLite storage layer with migrations
 - [ ] 3. Implement core API: add/list/search/pin/link-note/link-output with unit tests
 - [ ] 4. Build CLI (add, run, list, search, pin, show) wrapping the core API
