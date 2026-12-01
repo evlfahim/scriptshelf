@@ -16,7 +16,7 @@ describe("export/import", () => {
 
     const b = new ShelfStore(":memory:");
     const r = b.importShelf(data);
-    expect(r).toEqual({ entries: 1, notes: 1, outputs: 1 });
+    expect(r).toEqual({ entries: 1, notes: 1, outputs: 1, skipped: 0, duplicates: [] });
     const entries = b.listEntries({});
     expect(entries).toHaveLength(1);
     expect(entries[0].command).toBe("npm test");
@@ -25,6 +25,21 @@ describe("export/import", () => {
     expect(detail.tags.map(t => t.name).sort()).toEqual(["ci", "test"]);
     expect(detail.outputs[0].stdout).toBe("ok");
     expect(detail.notes[0].title).toBe("note");
+    a.close(); b.close();
+  });
+
+  it("dedupes on re-import by content hash", () => {
+    const a = new ShelfStore(":memory:");
+    a.addEntry({ command: "npm test", why: "check", project: "demo", tags: ["ci"] });
+    const data = a.exportShelf();
+    const b = new ShelfStore(":memory:");
+    const r1 = b.importShelf(data);
+    expect(r1.entries).toBe(1);
+    const r2 = b.importShelf(data);
+    expect(r2.entries).toBe(0);
+    expect(r2.skipped).toBe(1);
+    expect(r2.duplicates[0]).toContain("npm test");
+    expect(b.listEntries({})).toHaveLength(1);
     a.close(); b.close();
   });
 

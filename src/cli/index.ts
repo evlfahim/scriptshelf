@@ -285,6 +285,10 @@ program
       const data = JSON.parse(readFileSync(file, "utf8"));
       const r = store.importShelf(data);
       console.log(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+      if (r.skipped > 0) {
+        console.warn(`Skipped ${r.skipped} duplicate ${r.skipped === 1 ? "entry" : "entries"}:`);
+        for (const d of r.duplicates) console.warn(`  - ${d}`);
+      }
     } catch (err: any) {
       console.error(`Import failed: ${err.message}`);
       process.exitCode = 1;

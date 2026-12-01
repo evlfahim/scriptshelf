@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { createHash } from "node:crypto";
 import type {
   CommandEntry,
   CommandOutput,
@@ -105,6 +106,17 @@ function rowToTag(r: any): Tag {
   return { id: r.id, name: r.name };
 }
 
+
+
+function contentHash(e: { command: string; why: string; project?: string | null; tags?: string[] }): string {
+  const key = JSON.stringify({
+    command: e.command.trim(),
+    why: e.why.trim(),
+    project: e.project ?? null,
+    tags: [...(e.tags ?? [])].map(t => t.trim().toLowerCase()).filter(Boolean).sort(),
+  });
+  return createHash("sha256").update(key).digest("hex");
+}
 
 export interface SearchResult {
   entry: CommandEntry;
@@ -407,12 +419,32 @@ export class ShelfStore {
     };
   }
 
-  importShelf(data: ShelfExport): { entries: number; notes: number; outputs: number } {
+  entryHash(e: { command: string; why: string; project?: string | null; tags?: string[] }): string {
+    return contentHash(e);
+  }
+
+  private findEntryByHash(hash: string): CommandEntry | null {
+    for (const e of this.listEntries({})) {
+      const tags = this.listEntryTags(e.id).map(t => t.name);
+      if (contentHash({ command: e.command, why: e.why, project: e.project, tags }) === hash) return e;
+    }
+    return null;
+  }
+
+  importShelf(data: ShelfExport): { entries: number; notes: number; outputs: number; skipped: number; duplicates: string[] } {
     if (!data || !Array.isArray(data.entries)) throw new Error("invalid export: missing entries array");
-    let entries = 0, notes = 0, outputs = 0;
+    let entries = 0, notes = 0, outputs = 0, skipped = 0;
+    const duplicates: string[] = [];
     const tx = this.db.transaction(() => {
       for (const e of data.entries) {
         if (!e?.command?.trim() || !e?.why?.trim()) continue;
+        const hash = contentHash({ command: e.command, why: e.why, project: e.project ?? null, tags: e.tags ?? [] });
+        const existing = this.findEntryByHash(hash);
+        if (existing) {
+          skipped++;
+          duplicates.push(`"${e.command.trim()}" (why: "${e.why.trim()}") matches existing entry #${existing.id}`);
+          continue;
+        }
         const entry = this.addEntry({
           command: e.command,
           why: e.why,
@@ -439,7 +471,7 @@ export class ShelfStore {
       }
     });
     tx();
-    return { entries, notes, outputs };
+    return { entries, notes, outputs, skipped, duplicates };
   }
 }
 

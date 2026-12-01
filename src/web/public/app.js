@@ -173,7 +173,8 @@ $("#import-file").onchange = async (ev) => {
   try {
     const data = JSON.parse(await file.text());
     const r = await api("/api/import", { method: "POST", body: JSON.stringify(data) });
-    alert(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+    const dup = r.skipped ? `\nSkipped ${r.skipped} duplicate(s):\n${r.duplicates.map(d => "- " + d).join("\n")}` : "";
+    alert(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)${dup}`);
     loadList();
   } catch (err) {
     alert("Import failed: " + err.message);

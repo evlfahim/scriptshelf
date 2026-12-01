@@ -54,7 +54,7 @@ Database location: `$SCRIPTSHELF_DB` if set, otherwise `~/.scriptshelf/shelf.db`
 | `scriptshelf note unlink <entryId> <noteId>` | Unlink a note |
 | `scriptshelf note show <noteId>` | Show a note |
 | `scriptshelf export [-o file]` | Export the shelf as JSON (default: stdout) |
-| `scriptshelf import <file>` | Import a shelf from a JSON file |
+| `scriptshelf import <file>` | Import a shelf from a JSON file (dedupes by content hash; warns on duplicates) |
 
 Examples:
 
@@ -83,7 +83,7 @@ The server exposes the core API as JSON endpoints:
 - `GET/POST /api/entries/:id/outputs`
 - `GET/POST /api/notes`, `GET/PATCH/DELETE /api/notes/:id`
 - `GET/POST /api/entries/:id/notes`, `POST /api/entries/:id/notes/link`, `DELETE /api/entries/:id/notes/:noteId`
-- `GET /api/export`, `POST /api/import`
+- `GET /api/export`, `POST /api/import` (returns `{ entries, notes, outputs, skipped, duplicates }`)
 
 The UI provides a shelf list with pinned toggle, debounced fuzzy search, a detail view (command, why, tags, outputs, linked notes), add-note form, pin/rerun/delete actions, a new-entry modal, and export/import buttons.
 
