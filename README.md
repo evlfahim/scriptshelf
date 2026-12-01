@@ -48,7 +48,7 @@ Database location: `$SCRIPTSHELF_DB` if set, otherwise `~/.scriptshelf/shelf.db`
 | `scriptshelf pin <id> [--unpin]` | Pin/unpin an entry |
 | `scriptshelf rerun <id>` | Re-run an entry's command and record the new output |
 | `scriptshelf show <id>` | Show one entry with outputs and linked notes |
-| `scriptshelf note add <entryId> [-b "<body>"]` | Add a markdown note to an entry |
+| `scriptshelf note add <entryId> -t "<title>" [-b "<body>"]` | Add a markdown note (title required) to an entry |
 | `scriptshelf note list <entryId>` | List notes linked to an entry |
 | `scriptshelf note link <entryId> <noteId>` | Link an existing note to an entry |
 | `scriptshelf note unlink <entryId> <noteId>` | Unlink a note |
@@ -62,6 +62,7 @@ Examples:
 scriptshelf run "npm test" -w "verify before release" -p web --pin
 scriptshelf search "release"
 scriptshelf show 3
+scriptshelf note add 3 -t "why this matters" -b "details"
 scriptshelf export -o backup.json
 ```
 
