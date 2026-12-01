@@ -1,6 +1,22 @@
 # ScriptShelf
 
-Local-first command shelf: records every command with the reason it was run, its output, and links it to notes — turning ephemeral terminal history into a searchable, annotated knowledge base. No accounts, no network; data lives in a local SQLite database.
+**A local-first command shelf that remembers why every command was run — its output, and the notes that explain it — turning ephemeral terminal history into a searchable, annotated knowledge base.**
+
+![ScriptShelf desktop](docs/screenshots/desktop.png)
+
+No accounts, no network; everything lives in a local SQLite database.
+
+## Why ScriptShelf?
+
+Terminal history tells you *what* you ran, but not *why*, and it doesn't keep the output or the context. ScriptShelf attaches a required "why" note, the command's output, and linked markdown notes to every entry — and makes all of it searchable.
+
+| Tool | History | Why / context | Output stored | Note linking |
+| --- | --- | --- | --- | --- |
+| d3arkw/simple-terminal | ✅ | ❌ | ❌ | separate |
+| shubham-k-jha-dev/smart-linux-assistant | ✅ | ❌ | ❌ | ❌ |
+| ohbryt/memux | ✅ | ❌ | ❌ | side feature |
+| cibofdevs/snippets, H4ad/openrunner | ✅ | ❌ | ❌ | ❌ |
+| **ScriptShelf** | ✅ | ✅ required | ✅ | ✅ linked |
 
 ## Features
 
@@ -8,17 +24,17 @@ Local-first command shelf: records every command with the reason it was run, its
 - Store command output (stdout/stderr/exit code/duration) with each entry
 - Link markdown notes to entries and view them together
 - Fuzzy search across commands, reasons, outputs, and notes
-- Pinned/favorite shelf with one-key rerun
-- Local-first SQLite storage
+- Pinned shelf with one-key rerun
+- Local-first SQLite storage — no accounts or network
 - CLI + local web UI (same core)
-- JSON export/import for backup
+- JSON export/import for backup (dedupes by content hash)
 - Framework-agnostic core library (`shelf-core`) so a VS Code plugin can wrap it
 
-## Requirements
+![ScriptShelf mobile](docs/screenshots/mobile.png)
 
-- Node.js >= 20
+## Install & run
 
-## Install & build
+Requires Node.js >= 20.
 
 ```bash
 npm install
@@ -26,9 +42,7 @@ npm run build      # tsc + copies web UI into dist/web/public
 npm test           # vitest (unit + integration)
 ```
 
-## CLI
-
-The CLI is built to `dist/cli/index.js` and exposed as the `scriptshelf` bin.
+### CLI
 
 ```bash
 npm run build
@@ -37,15 +51,13 @@ node dist/cli/index.js --help        # or: npx scriptshelf --help
 
 Database location: `$SCRIPTSHELF_DB` if set, otherwise `~/.scriptshelf/shelf.db`.
 
-### Commands
-
 | Command | Description |
 | --- | --- |
 | `scriptshelf add "<cmd>" -w "<why>" [-p project] [-t tag1,tag2] [--pin]` | Record a command |
 | `scriptshelf run "<cmd>" -w "<why>" [-p project] [-t tags] [--pin]` | Run a command, record it and its output |
 | `scriptshelf list [--pinned] [-n limit]` | List entries (pinned first) |
 | `scriptshelf search "<query>" [-n limit]` | Fuzzy search across commands/reasons/outputs/notes |
-| `scriptshelf pin <id> [--pin|--unpin]` | Toggle pin state (`--pin`/`--unpin` force it) |
+| `scriptshelf pin <id> [--pin\|--unpin]` | Toggle pin state (`--pin`/`--unpin` force it) |
 | `scriptshelf rerun <id>` | Re-run an entry's command and record the new output |
 | `scriptshelf show <id>` | Show one entry with outputs and linked notes |
 | `scriptshelf note add <entryId> -t "<title>" [-b "<body>"]` | Add a markdown note (title required) to an entry |
@@ -66,7 +78,7 @@ scriptshelf note add 3 -t "why this matters" -b "details"
 scriptshelf export -o backup.json
 ```
 
-## Web UI
+### Web UI
 
 ```bash
 npm run build
@@ -87,6 +99,13 @@ The server exposes the core API as JSON endpoints:
 
 The UI provides a shelf list with pinned toggle, debounced fuzzy search, a detail view (command, why, tags, outputs, linked notes), add-note form, pin/rerun/delete actions, a new-entry modal, and export/import buttons.
 
+## Tests
+
+```bash
+npm test           # vitest — unit + integration (spawns built CLI/server against temp DBs)
+npm run typecheck  # tsc --noEmit
+```
+
 ## Core library (`shelf-core`)
 
 The core is framework-agnostic TypeScript with zero UI dependencies. Import it from the package root:
@@ -102,7 +121,7 @@ store.close();
 
 Exports: `ShelfStore` (add/list/search/pin/link-note/link-output/export/import), `runCommand`/`runAndRecord`/`rerunEntry` (capture output, re-run an entry), types (`CommandEntry`, `Note`, `Tag`, `Output`, `SearchResult`, `ShelfExport`), and `getShelfInfo()`.
 
-### Wrapping the core as a VS Code plugin
+### Becoming a VS Code plugin
 
 The VS Code extension should import the built core (`dist/core/index.js`) in its TypeScript extension host — no rewrite needed:
 
