@@ -31,7 +31,7 @@ VS Code extension: the core library (shelf-core) is imported by the extension's 
 - [x] 2. Define core types (CommandEntry, Note, Tag) and a SQLite storage layer with migrations
 - [x] 3. Implement core API: add/list/search/pin/link-note/link-output with unit tests
 - [x] 4. Build CLI (add, run, list, search, pin, show) wrapping the core API
-- [ ] 5. Add output capture: run a command, store stdout/stderr/exit code with the entry
+- [x] 5. Add output capture: run a command, store stdout/stderr/exit code with the entry
 - [ ] 6. Add note linking: attach markdown notes to entries and view them together
 - [ ] 7. Build local web server exposing the core API as JSON endpoints
 - [ ] 8. Build web UI: shelf list, search box, detail view with output + linked notes

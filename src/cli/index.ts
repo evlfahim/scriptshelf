@@ -1,13 +1,9 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { exec } from "node:child_process";
-import { promisify } from "node:util";
 import { homedir } from "node:os";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { ShelfStore } from "../core/index.js";
-
-const execAsync = promisify(exec);
+import { ShelfStore, runAndRecord } from "../core/index.js";
 
 function dbPath(): string {
   if (process.env.SCRIPTSHELF_DB) return process.env.SCRIPTSHELF_DB;
@@ -66,29 +62,16 @@ program
   .option("--pin", "pin the entry")
   .action(async (cmd: string, opts: any) => {
     const store = openStore();
-    const start = Date.now();
-    let stdout = "", stderr = "", exitCode = 0;
     try {
-      const res = await execAsync(cmd, { maxBuffer: 10 * 1024 * 1024 });
-      stdout = res.stdout; stderr = res.stderr;
-    } catch (err: any) {
-      stdout = err.stdout ?? ""; stderr = err.stderr ?? "";
-      exitCode = typeof err.code === "number" ? err.code : 1;
-    }
-    const durationMs = Date.now() - start;
-    try {
-      const entry = store.addEntry({
-        command: cmd,
-        why: opts.why,
+      const { entry, output } = await runAndRecord(store, cmd, opts.why, {
         project: opts.project ?? null,
         pinned: !!opts.pin,
         tags: opts.tags ? opts.tags.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
       });
-      store.addOutput({ entryId: entry.id, stdout, stderr, exitCode, durationMs });
-      process.stdout.write(stdout);
-      if (stderr) process.stderr.write(stderr);
-      console.error(`\n[scriptshelf] recorded #${entry.id} (exit ${exitCode}, ${durationMs}ms)`);
-      if (exitCode !== 0) process.exitCode = exitCode;
+      process.stdout.write(output.stdout);
+      if (output.stderr) process.stderr.write(output.stderr);
+      console.error(`\n[scriptshelf] recorded #${entry.id} (exit ${output.exitCode}, ${output.durationMs}ms)`);
+      if (output.exitCode !== 0) process.exitCode = output.exitCode;
     } finally {
       store.close();
     }
