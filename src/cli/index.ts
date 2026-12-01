@@ -3,7 +3,7 @@ import { Command } from "commander";
 import { homedir } from "node:os";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { ShelfStore, runAndRecord } from "../core/index.js";
+import { ShelfStore, runAndRecord, rerunEntry } from "../core/index.js";
 import { readFileSync, writeFileSync } from "node:fs";
 
 function dbPath(): string {
@@ -124,6 +124,27 @@ program
       const e = store.setPinned(id, !opts.unpin);
       if (!e) { console.error(`Entry #${id} not found`); process.exitCode = 1; return; }
       console.log(`${e.pinned ? "Pinned" : "Unpinned"} #${e.id}: ${e.command}`);
+    } finally {
+      store.close();
+    }
+  });
+
+program
+  .command("rerun")
+  .description("Re-run an entry's command and record the new output")
+  .argument("<id>", "entry id", (v) => parseInt(v, 10))
+  .action(async (id: number) => {
+    const store = openStore();
+    try {
+      const { entry, output } = await rerunEntry(store, id);
+      console.log(`Reran #${entry.id}: ${entry.command}`);
+      console.log(`  exit ${output.exitCode} in ${output.durationMs}ms`);
+      if (output.stdout) console.log(output.stdout.trimEnd());
+      if (output.stderr) console.error(output.stderr.trimEnd());
+      if (output.exitCode !== 0) process.exitCode = output.exitCode;
+    } catch (err: any) {
+      console.error(err.message ?? String(err));
+      process.exitCode = 1;
     } finally {
       store.close();
     }

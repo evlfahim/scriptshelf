@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ShelfStore } from "../core/index.js";
+import { ShelfStore, rerunEntry } from "../core/index.js";
 import type { NewCommandEntry, NewNote, NewOutput } from "../core/index.js";
 
 export function defaultDbPath(): string {
@@ -78,6 +78,19 @@ export function createApp(store: ShelfStore): Express {
     if (!Number.isInteger(id)) return res.status(400).json({ error: "invalid id" });
     if (!store.deleteEntry(id)) return res.status(404).json({ error: "entry not found" });
     res.status(204).end();
+  });
+
+  // --- rerun ---
+  app.post("/api/entries/:id/rerun", async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return res.status(400).json({ error: "invalid id" });
+    if (!store.getEntry(id)) return res.status(404).json({ error: "entry not found" });
+    try {
+      const { entry, output } = await rerunEntry(store, id);
+      res.json({ entry: store.getEntryWithDetails(id), output });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message ?? "rerun failed" });
+    }
   });
 
   // --- search ---

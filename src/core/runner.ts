@@ -64,3 +64,25 @@ export async function runAndRecord(
   });
   return { entry, output };
 }
+
+/**
+ * Re-run an existing entry's command and record the new output.
+ * Returns the entry and the new output. Throws if the entry is missing.
+ */
+export async function rerunEntry(
+  store: { getEntry: (id: number) => any; addOutput: (i: any) => any },
+  id: number,
+  opts: RunOptions = {}
+): Promise<{ entry: any; output: any }> {
+  const entry = store.getEntry(id);
+  if (!entry) throw new Error(`entry #${id} not found`);
+  const result = await runCommand(entry.command, opts);
+  const output = store.addOutput({
+    entryId: entry.id,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    exitCode: result.exitCode,
+    durationMs: result.durationMs,
+  });
+  return { entry, output };
+}

@@ -46,6 +46,7 @@ Database location: `$SCRIPTSHELF_DB` if set, otherwise `~/.scriptshelf/shelf.db`
 | `scriptshelf list [--pinned] [-n limit]` | List entries (pinned first) |
 | `scriptshelf search "<query>" [-n limit]` | Fuzzy search across commands/reasons/outputs/notes |
 | `scriptshelf pin <id> [--unpin]` | Pin/unpin an entry |
+| `scriptshelf rerun <id>` | Re-run an entry's command and record the new output |
 | `scriptshelf show <id>` | Show one entry with outputs and linked notes |
 | `scriptshelf note add <entryId> [-b "<body>"]` | Add a markdown note to an entry |
 | `scriptshelf note list <entryId>` | List notes linked to an entry |
@@ -76,14 +77,14 @@ Then open http://localhost:3000 (override with `PORT`, DB with `SCRIPTSHELF_DB`)
 The server exposes the core API as JSON endpoints:
 
 - `GET /api/health`
-- `GET/POST /api/entries`, `GET/PATCH/DELETE /api/entries/:id`
+- `GET/POST /api/entries`, `GET/PATCH/DELETE /api/entries/:id`, `POST /api/entries/:id/rerun`
 - `GET /api/search?q=...`
 - `GET/POST /api/entries/:id/outputs`
 - `GET/POST /api/notes`, `GET/PATCH/DELETE /api/notes/:id`
 - `GET/POST /api/entries/:id/notes`, `POST /api/entries/:id/notes/link`, `DELETE /api/entries/:id/notes/:noteId`
 - `GET /api/export`, `POST /api/import`
 
-The UI provides a shelf list with pinned toggle, debounced fuzzy search, a detail view (command, why, tags, outputs, linked notes), add-note form, pin/delete actions, a new-entry modal, and export/import buttons.
+The UI provides a shelf list with pinned toggle, debounced fuzzy search, a detail view (command, why, tags, outputs, linked notes), add-note form, pin/rerun/delete actions, a new-entry modal, and export/import buttons.
 
 ## Core library (`shelf-core`)
 
@@ -98,7 +99,7 @@ const results = store.search("verify");
 store.close();
 ```
 
-Exports: `ShelfStore` (add/list/search/pin/link-note/link-output/export/import), `runCommand`/`runAndRecord` (capture output), types (`CommandEntry`, `Note`, `Tag`, `Output`, `SearchResult`, `ShelfExport`), and `getShelfInfo()`.
+Exports: `ShelfStore` (add/list/search/pin/link-note/link-output/export/import), `runCommand`/`runAndRecord`/`rerunEntry` (capture output, re-run an entry), types (`CommandEntry`, `Note`, `Tag`, `Output`, `SearchResult`, `ShelfExport`), and `getShelfInfo()`.
 
 ### Wrapping the core as a VS Code plugin
 
