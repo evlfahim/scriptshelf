@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { ShelfStore, runAndRecord } from "../core/index.js";
+import { readFileSync, writeFileSync } from "node:fs";
 
 function dbPath(): string {
   if (process.env.SCRIPTSHELF_DB) return process.env.SCRIPTSHELF_DB;
@@ -228,6 +229,44 @@ note
       if (!n) { console.error(`Note #${noteId} not found`); process.exitCode = 1; return; }
       console.log(`#${n.id} ${n.title}`);
       if (n.body) console.log(n.body);
+    } finally {
+      store.close();
+    }
+  });
+
+
+program
+  .command("export")
+  .description("Export the shelf as JSON")
+  .option("-o, --output <file>", "output file (default: stdout)")
+  .action((opts: any) => {
+    const store = openStore();
+    try {
+      const json = JSON.stringify(store.exportShelf(), null, 2);
+      if (opts.output) {
+        writeFileSync(opts.output, json);
+        console.log(`Exported to ${opts.output}`);
+      } else {
+        console.log(json);
+      }
+    } finally {
+      store.close();
+    }
+  });
+
+program
+  .command("import")
+  .description("Import a shelf from a JSON file")
+  .argument("<file>", "JSON export file")
+  .action((file: string) => {
+    const store = openStore();
+    try {
+      const data = JSON.parse(readFileSync(file, "utf8"));
+      const r = store.importShelf(data);
+      console.log(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+    } catch (err: any) {
+      console.error(`Import failed: ${err.message}`);
+      process.exitCode = 1;
     } finally {
       store.close();
     }

@@ -47,7 +47,32 @@ function renderList(items, isSearch) {
 
 async function selectEntry(id) {
   currentId = id;
-  await loadList();
+  await $("#export-btn").onclick = async () => {
+  const data = await api("/api/export");
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `scriptshelf-export-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#import-btn").onclick = () => $("#import-file").click();
+$("#import-file").onchange = async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const r = await api("/api/import", { method: "POST", body: JSON.stringify(data) });
+    alert(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+    loadList();
+  } catch (err) {
+    alert("Import failed: " + err.message);
+  } finally {
+    ev.target.value = "";
+  }
+};
+
+loadList();
   const data = await api(`/api/entries/${id}`);
   renderDetail(data.entry);
 }
@@ -91,7 +116,32 @@ $("#search").addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(loadList, 180);
 });
-$("#clear-search").onclick = () => { $("#search").value = ""; $("#clear-search").hidden = true; loadList(); };
+$("#clear-search").onclick = () => { $("#search").value = ""; $("#clear-search").hidden = true; $("#export-btn").onclick = async () => {
+  const data = await api("/api/export");
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `scriptshelf-export-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#import-btn").onclick = () => $("#import-file").click();
+$("#import-file").onchange = async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const r = await api("/api/import", { method: "POST", body: JSON.stringify(data) });
+    alert(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+    loadList();
+  } catch (err) {
+    alert("Import failed: " + err.message);
+  } finally {
+    ev.target.value = "";
+  }
+};
+
+loadList(); };
 $("#pinned-only").onchange = loadList;
 
 $("#pin-btn").onclick = async () => {
@@ -107,7 +157,32 @@ $("#delete-btn").onclick = async () => {
   currentId = null;
   $("#detail-empty").hidden = false;
   $("#detail-body").hidden = true;
-  loadList();
+  $("#export-btn").onclick = async () => {
+  const data = await api("/api/export");
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `scriptshelf-export-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#import-btn").onclick = () => $("#import-file").click();
+$("#import-file").onchange = async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const r = await api("/api/import", { method: "POST", body: JSON.stringify(data) });
+    alert(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+    loadList();
+  } catch (err) {
+    alert("Import failed: " + err.message);
+  } finally {
+    ev.target.value = "";
+  }
+};
+
+loadList();
 };
 
 $("#note-form").onsubmit = async (ev) => {
@@ -136,8 +211,58 @@ $("#entry-form").onsubmit = async (ev) => {
   }) });
   $("#modal").hidden = true;
   $("#entry-form").reset();
-  await loadList();
+  await $("#export-btn").onclick = async () => {
+  const data = await api("/api/export");
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `scriptshelf-export-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#import-btn").onclick = () => $("#import-file").click();
+$("#import-file").onchange = async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const r = await api("/api/import", { method: "POST", body: JSON.stringify(data) });
+    alert(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+    loadList();
+  } catch (err) {
+    alert("Import failed: " + err.message);
+  } finally {
+    ev.target.value = "";
+  }
+};
+
+loadList();
   selectEntry(data.entry.id);
+};
+
+$("#export-btn").onclick = async () => {
+  const data = await api("/api/export");
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `scriptshelf-export-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#import-btn").onclick = () => $("#import-file").click();
+$("#import-file").onchange = async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const r = await api("/api/import", { method: "POST", body: JSON.stringify(data) });
+    alert(`Imported ${r.entries} entries (${r.outputs} outputs, ${r.notes} notes)`);
+    loadList();
+  } catch (err) {
+    alert("Import failed: " + err.message);
+  } finally {
+    ev.target.value = "";
+  }
 };
 
 loadList();

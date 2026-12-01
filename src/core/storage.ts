@@ -375,4 +375,94 @@ export class ShelfStore {
       outputs: this.listOutputs(id),
     };
   }
+
+  // --- export/import ---
+  exportShelf(): ShelfExport {
+    const entries = this.listEntries({});
+    return {
+      version: EXPORT_VERSION,
+      exportedAt: new Date().toISOString(),
+      entries: entries.map((e) => ({
+        command: e.command,
+        why: e.why,
+        project: e.project,
+        pinned: e.pinned,
+        createdAt: e.createdAt,
+        updatedAt: e.updatedAt,
+        tags: this.listEntryTags(e.id).map((t) => t.name),
+        outputs: this.listOutputs(e.id).map((o) => ({
+          stdout: o.stdout,
+          stderr: o.stderr,
+          exitCode: o.exitCode,
+          durationMs: o.durationMs,
+          createdAt: o.createdAt,
+        })),
+        notes: this.listEntryNotes(e.id).map((n) => ({
+          title: n.title,
+          body: n.body,
+          createdAt: n.createdAt,
+          updatedAt: n.updatedAt,
+        })),
+      })),
+    };
+  }
+
+  importShelf(data: ShelfExport): { entries: number; notes: number; outputs: number } {
+    if (!data || !Array.isArray(data.entries)) throw new Error("invalid export: missing entries array");
+    let entries = 0, notes = 0, outputs = 0;
+    const tx = this.db.transaction(() => {
+      for (const e of data.entries) {
+        if (!e?.command?.trim() || !e?.why?.trim()) continue;
+        const entry = this.addEntry({
+          command: e.command,
+          why: e.why,
+          project: e.project ?? null,
+          pinned: !!e.pinned,
+          tags: e.tags ?? [],
+        });
+        entries++;
+        for (const o of e.outputs ?? []) {
+          this.addOutput({
+            entryId: entry.id,
+            stdout: o.stdout ?? "",
+            stderr: o.stderr ?? "",
+            exitCode: o.exitCode ?? null,
+            durationMs: o.durationMs ?? null,
+          });
+          outputs++;
+        }
+        for (const n of e.notes ?? []) {
+          if (!n?.title?.trim()) continue;
+          this.addNoteToEntry(entry.id, { title: n.title, body: n.body ?? "" });
+          notes++;
+        }
+      }
+    });
+    tx();
+    return { entries, notes, outputs };
+  }
 }
+
+export interface ShelfExport {
+  version: number;
+  exportedAt: string;
+  entries: Array<{
+    command: string;
+    why: string;
+    project: string | null;
+    pinned: boolean;
+    createdAt: string;
+    updatedAt: string;
+    tags: string[];
+    outputs: Array<{
+      stdout: string;
+      stderr: string;
+      exitCode: number | null;
+      durationMs: number | null;
+      createdAt: string;
+    }>;
+    notes: Array<{ title: string; body: string; createdAt: string; updatedAt: string }>;
+  }>;
+}
+
+const EXPORT_VERSION = 1;

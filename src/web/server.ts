@@ -183,6 +183,21 @@ export function createApp(store: ShelfStore): Express {
     res.status(204).end();
   });
 
+
+  // --- export/import ---
+  app.get("/api/export", (_req, res) => {
+    res.json(store.exportShelf());
+  });
+
+  app.post("/api/import", (req, res) => {
+    try {
+      const r = store.importShelf(req.body ?? {});
+      res.json(r);
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message ?? "invalid import" });
+    }
+  });
+
   // SPA fallback (must be after API routes)
   app.use((req, res, next) => {
     if (req.path.startsWith("/api/")) return next();
