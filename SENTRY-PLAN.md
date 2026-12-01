@@ -38,3 +38,7 @@ VS Code extension: the core library (shelf-core) is imported by the extension's 
 - [x] 9. Add export/import JSON backup commands and a web button
 - [x] 10. Write integration tests for CLI and web endpoints
 - [x] 11. Write README: how to run CLI/web locally and how to wrap core as a VS Code plugin
+- [ ] 12. Add a rerun command/button (CLI + web + core API) for pinned entries and wire it into the shelf UI.
+- [ ] 13. Fix README note-add docs to match the CLI (require -t/--title) or make title optional.
+- [ ] 14. Make import dedupe/upsert by id or content hash and warn on duplicates.
+- [ ] 15. Make pin toggle by default (or document the explicit --unpin behavior clearly).
