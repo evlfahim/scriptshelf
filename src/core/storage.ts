@@ -299,6 +299,14 @@ export class ShelfStore {
   }
 
   // --- entry <-> note links ---
+  addNoteToEntry(entryId: number, input: NewNote): Note {
+    if (!this.getEntry(entryId)) throw new Error(`entry #${entryId} not found`);
+    const note = this.addNote(input);
+    this.linkNote(entryId, note.id);
+    return note;
+  }
+
+
   linkNote(entryId: number, noteId: number): boolean {
     if (!this.getEntry(entryId) || !this.getNote(noteId)) return false;
     const res = this.db

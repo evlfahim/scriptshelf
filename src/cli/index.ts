@@ -153,6 +153,86 @@ program
     }
   });
 
+const note = program.command("note").description("Manage notes linked to entries");
+
+note
+  .command("add")
+  .description("Create a markdown note and link it to an entry")
+  .argument("<entryId>", "entry id", (v) => parseInt(v, 10))
+  .requiredOption("-t, --title <title>", "note title")
+  .option("-b, --body <body>", "markdown body", "")
+  .action((entryId: number, opts: any) => {
+    const store = openStore();
+    try {
+      if (!store.getEntry(entryId)) { console.error(`Entry #${entryId} not found`); process.exitCode = 1; return; }
+      const n = store.addNoteToEntry(entryId, { title: opts.title, body: opts.body });
+      console.log(`Added note #${n.id} to entry #${entryId}: ${n.title}`);
+    } finally {
+      store.close();
+    }
+  });
+
+note
+  .command("list")
+  .description("List notes linked to an entry")
+  .argument("<entryId>", "entry id", (v) => parseInt(v, 10))
+  .action((entryId: number) => {
+    const store = openStore();
+    try {
+      const notes = store.listEntryNotes(entryId);
+      if (!notes.length) { console.log("(no notes)"); return; }
+      for (const n of notes) console.log(`#${n.id} ${n.title}`);
+    } finally {
+      store.close();
+    }
+  });
+
+note
+  .command("link")
+  .description("Link an existing note to an entry")
+  .argument("<entryId>", "entry id", (v) => parseInt(v, 10))
+  .argument("<noteId>", "note id", (v) => parseInt(v, 10))
+  .action((entryId: number, noteId: number) => {
+    const store = openStore();
+    try {
+      if (!store.linkNote(entryId, noteId)) { console.error("Link failed (entry or note missing)"); process.exitCode = 1; return; }
+      console.log(`Linked note #${noteId} to entry #${entryId}`);
+    } finally {
+      store.close();
+    }
+  });
+
+note
+  .command("unlink")
+  .description("Unlink a note from an entry")
+  .argument("<entryId>", "entry id", (v) => parseInt(v, 10))
+  .argument("<noteId>", "note id", (v) => parseInt(v, 10))
+  .action((entryId: number, noteId: number) => {
+    const store = openStore();
+    try {
+      if (!store.unlinkNote(entryId, noteId)) { console.error("Link not found"); process.exitCode = 1; return; }
+      console.log(`Unlinked note #${noteId} from entry #${entryId}`);
+    } finally {
+      store.close();
+    }
+  });
+
+note
+  .command("show")
+  .description("Show a note")
+  .argument("<noteId>", "note id", (v) => parseInt(v, 10))
+  .action((noteId: number) => {
+    const store = openStore();
+    try {
+      const n = store.getNote(noteId);
+      if (!n) { console.error(`Note #${noteId} not found`); process.exitCode = 1; return; }
+      console.log(`#${n.id} ${n.title}`);
+      if (n.body) console.log(n.body);
+    } finally {
+      store.close();
+    }
+  });
+
 program.parseAsync(process.argv).catch((err) => {
   console.error(err.message ?? err);
   process.exitCode = 1;

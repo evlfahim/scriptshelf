@@ -67,3 +67,33 @@ describe("core API", () => {
     expect(store.linkNote(9999, n.id)).toBe(false);
   });
 });
+
+describe("note linking", () => {
+  let store: ShelfStore;
+  beforeEach(() => { store = new ShelfStore(":memory:"); });
+  afterEach(() => { store.close(); });
+
+  it("addNoteToEntry creates and links a note", () => {
+    const e = store.addEntry({ command: "x", why: "y" });
+    const n = store.addNoteToEntry(e.id, { title: "t", body: "b" });
+    expect(store.listEntryNotes(e.id).map(x => x.id)).toEqual([n.id]);
+  });
+
+  it("addNoteToEntry throws for missing entry", () => {
+    expect(() => store.addNoteToEntry(999, { title: "t", body: "" })).toThrow();
+  });
+
+  it("linkNote is idempotent", () => {
+    const e = store.addEntry({ command: "x", why: "y" });
+    const n = store.addNote({ title: "t", body: "" });
+    expect(store.linkNote(e.id, n.id)).toBe(true);
+    expect(store.linkNote(e.id, n.id)).toBe(true);
+    expect(store.listEntryNotes(e.id)).toHaveLength(1);
+  });
+
+  it("linkNote returns false for missing entry/note", () => {
+    const e = store.addEntry({ command: "x", why: "y" });
+    expect(store.linkNote(e.id, 999)).toBe(false);
+    expect(store.linkNote(999, 1)).toBe(false);
+  });
+});
